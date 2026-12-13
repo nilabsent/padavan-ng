@@ -1,6 +1,6 @@
 # https://www.zerotier.com
 
-SRC_VER = 1.16.0
+SRC_VER = 1.16.2
 SRC_NAME = ZeroTierOne-$(SRC_VER)
 SRC_URL = https://github.com/zerotier/ZeroTierOne/archive/refs/tags/$(SRC_VER).tar.gz
 
@@ -9,7 +9,7 @@ CFLAGS += $(if $(CONFIG_IPV6),-DCONFIG_IPV6,)
 LDFLAGS += -Wl,--gc-sections
 
 all: download_test extract_test
-	$(MAKE) -C $(SRC_NAME) \
+	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME) \
 		ZT_EMBEDDED=1 \
 		ZT_SSO_SUPPORTED=0 \
 		ZT_NONFREE=0 \
