@@ -1,6 +1,6 @@
 # https://www.zlib.net
 
-SRC_NAME = zlib-1.3.2
+SRC_NAME = zlib-1.4
 SRC_URL  = https://www.zlib.net/$(SRC_NAME).tar.xz
 
 all: download_test extract_test config_test
