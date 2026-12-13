@@ -1,5 +1,5 @@
---- zapret2-1.0.6.orig/nfq2/Makefile
-+++ zapret2-1.0.6/nfq2/Makefile
+--- a/nfq2/Makefile
++++ b/nfq2/Makefile
 @@ -1,18 +1,14 @@
  CC ?= cc
  PKG_CONFIG ?= pkg-config
@@ -7,12 +7,12 @@
 -MINSIZE ?= -flto=auto -ffunction-sections -fdata-sections
 +MINSIZE ?= -ffunction-sections -fdata-sections
  CFLAGS += -std=gnu99 $(OPTIMIZE) $(MINSIZE)
--CFLAGS_PIC = -fPIC
+-CFLAGS_PIC = -fPIE
 -CFLAGS_LINUX = -Wno-alloc-size-larger-than $(CFLAGS_PIC)
 -CFLAGS_SYSTEMD = -DUSE_SYSTEMD
  CFLAGS_BSD = -Wno-address-of-packed-member $(CFLAGS_PIC)
- CFLAGS_CYGWIN = -Wno-address-of-packed-member -static -Wl,--nxcompat
- CFLAGS_CYGWIN32 =
+ CFLAGS_CYGWIN = -Wno-address-of-packed-member -Wl,--nxcompat
+ CFLAGS_CYGWIN32 = -Wl,--dynamicbase
  CFLAGS_CYGWIN64 = -Wl,--dynamicbase -Wl,--high-entropy-va
  CFLAGS_UBSAN = -fsanitize=undefined,alignment -fno-sanitize-recover=undefined,alignment
 -LDFLAGS_PIE = -pie
@@ -21,8 +21,8 @@
  LDFLAGS_ANDROID = -llog
  LDFLAGS_CYGWIN = -Wl,--build-id=none
  STRIPP=-s
---- zapret2-1.0.6.orig/nfq2/sec.c
-+++ zapret2-1.0.6/nfq2/sec.c
+--- a/nfq2/sec.c
++++ b/nfq2/sec.c
 @@ -15,7 +15,7 @@
  #include <sys/prctl.h>
  #include <sys/syscall.h>
@@ -32,7 +32,7 @@
  #include <linux/filter.h>
  // __X32_SYSCALL_BIT defined in linux/unistd.h
  #include <linux/unistd.h>
-@@ -114,6 +114,7 @@
+@@ -164,6 +164,7 @@
  	filter->k = k;
  }
  // deny all blocked syscalls
@@ -40,7 +40,7 @@
  static bool set_seccomp(void)
  {
  #ifdef __X32_SYSCALL_BIT
-@@ -143,6 +144,7 @@
+@@ -193,6 +194,7 @@
  	set_filter(&prog.filter[idx++], BPF_JMP + BPF_JGT + BPF_K, 2 + BLOCKED_SYSCALL_COUNT, 0, 2); // 1 - stdout, 2 - stderr. greater are bad
  	set_filter(&prog.filter[idx++], BPF_LD + BPF_W + BPF_ABS, 0, 0, syscall_nr); // reload syscall_nr
  */
@@ -48,7 +48,7 @@
  	for(i=0 ; i<BLOCKED_SYSCALL_COUNT ; i++)
  	{
  		set_filter(&prog.filter[idx++], BPF_JMP + BPF_JEQ + BPF_K, BLOCKED_SYSCALL_COUNT-i, 0, blocked_syscalls[i]);
-@@ -151,9 +153,12 @@
+@@ -201,9 +203,12 @@
  	set_filter(&prog.filter[idx++], BPF_RET + BPF_K, 0, 0, SECCOMP_RET_KILL); // fail case
  	return prctl(PR_SET_SECCOMP, SECCOMP_MODE_FILTER, &prog) >= 0;
  }
@@ -61,7 +61,7 @@
  	bool bRes = true;
  	if (prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0))
  	{
-@@ -169,11 +174,9 @@
+@@ -219,11 +224,9 @@
  	}
  #endif
  	return bRes;
@@ -74,8 +74,8 @@
  bool checkpcap(uint64_t caps)
  {
  	if (!caps) return true; // no special caps reqd
---- zapret2-1.0.6.orig/nfq2/sec.h
-+++ zapret2-1.0.6/nfq2/sec.h
+--- a/nfq2/sec.h
++++ b/nfq2/sec.h
 @@ -2,11 +2,12 @@
  
  #include <sys/types.h>
