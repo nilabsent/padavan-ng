@@ -124,7 +124,6 @@ proxyCertInfo=critical,language:id-ppl-anyLanguage,pathlen:3,policy:foo
 
 [ default_conf ]
 ssl_conf=ssl_sect
-engines=engine_sect
 
 [ssl_sect]
 system_default=system_default_sect
@@ -132,12 +131,3 @@ system_default=system_default_sect
 [system_default_sect]
 MinProtocol=TLSv1.2
 CipherString=DEFAULT:@SECLEVEL=1
-
-[engine_sect]
-devcrypto=devcrypto_sect
-
-[devcrypto_sect]
-default_algorithms=ALL
-USE_SOFTDRIVERS=2
-CIPHERS=ALL
-DIGESTS=NONE

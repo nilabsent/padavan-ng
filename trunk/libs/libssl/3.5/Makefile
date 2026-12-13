@@ -1,4 +1,4 @@
-SRC_NAME = openssl-3.5.7
+SRC_NAME = openssl-3.5.10
 SRC_URL = https://github.com/openssl/openssl/releases/download/$(SRC_NAME)/$(SRC_NAME).tar.gz
 
 # openssl use CROSS_COMPILE prefix
@@ -19,24 +19,15 @@ CXXFLAGS := $(COPTS)
 OPENSSL_OPTIONS = no-capieng no-cms no-rfc3779 no-seed no-async no-ec2m \
                   no-err no-idea no-rc5 no-rmd160 no-blake2 no-static-engine \
                   no-md2 no-sse2 no-dso no-ts no-mdc2 no-cast no-whirlpool \
-                  no-sctp no-srp no-ssl3 no-aria no-ssl3-method no-tests \
-                  no-sm2 no-sm3 no-sm4 no-afalgeng no-comp disable-dynamic-engine
+                  no-sctp no-srp no-ssl3 no-aria no-ssl3-method no-tests no-sm2 \
+                  no-sm3 no-sm4 no-afalgeng no-comp disable-dynamic-engine no-devcryptoeng
 
 ifneq ($(CONFIG_FIRMWARE_INCLUDE_QUIC),y)
 OPENSSL_OPTIONS += no-quic
 endif
 
 ifneq ($(CONFIG_FIRMWARE_INCLUDE_TOR),y)
-OPENSSL_OPTIONS += no-threads
-endif
-
-ifdef CONFIG_CRYPTO_DEV_LINUX
-OPENSSL_OPTIONS += enable-devcryptoeng
-else
-OPENSSL_OPTIONS += no-hw no-devcryptoeng
-ifneq ($(CONFIG_FIRMWARE_INCLUDE_TOR),y)
-OPENSSL_OPTIONS += no-engine
-endif
+OPENSSL_OPTIONS += no-threads no-engine
 endif
 
 ifneq ($(CONFIG_FIRMWARE_INCLUDE_SSWAN),y)
@@ -58,16 +49,14 @@ all: download_test extract_test config_test
 
 download_test:
 	( if [ ! -f $(SRC_NAME).tar.gz ]; then \
-		wget -t5 -T20 --no-check-certificate -O $(SRC_NAME).tar.gz $(SRC_URL) \
+		wget -t5 -T2 --no-check-certificate -O $(SRC_NAME).tar.gz $(SRC_URL) \
 			|| rm -f $(SRC_NAME).tar.gz; \
 	fi )
 
 extract_test:
 	( if [ ! -d $(SRC_NAME) ]; then \
 		tar zxf $(SRC_NAME).tar.gz; \
-		find "$(shell pwd)"/patches -type f -name "*.patch" -print0 \
-		  | sort -z \
-		  | xargs -r -t -0 -n 1 patch -d $(SRC_NAME) -p1 -i; \
+		cat patches/*.patch | patch -d $(SRC_NAME) -r - -N -p1; \
 	fi )
 
 config_test:

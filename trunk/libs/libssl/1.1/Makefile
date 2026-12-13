@@ -2,7 +2,7 @@
 # https://mirrors.slackware.com/slackware/slackware-15.0/patches/source/openssl
 # https://github.com/kzalewski/openssl-1.1.1
 
-SRC_NAME = openssl-1.1.1w
+SRC_NAME = openssl-1.1.1zh
 SRC_URL = https://github.com/openssl/openssl/releases/download/OpenSSL_1_1_1w/openssl-1.1.1w.tar.gz
 
 # openssl use CROSS_COMPILE prefix
@@ -23,20 +23,11 @@ CXXFLAGS := $(COPTS)
 OPENSSL_OPTIONS = no-capieng no-cms no-rfc3779 no-seed no-async \
                   no-ec2m no-err no-idea no-rc5 no-rmd160 no-blake2 \
                   no-static-engine no-hw-padlock no-md2 no-sse2 no-dso no-ts no-mdc2 \
-                  no-cast no-whirlpool no-sctp no-srp no-ssl3 \
-                  no-aria no-sm2 no-sm3 no-sm4 no-afalgeng disable-dynamic-engine
+                  no-cast no-whirlpool no-sctp no-srp no-ssl3 no-aria no-sm2 no-sm3 \
+                  no-sm4 no-afalgeng disable-dynamic-engine no-hw no-devcryptoeng
 
 ifneq ($(CONFIG_FIRMWARE_INCLUDE_TOR),y)
-OPENSSL_OPTIONS += no-threads
-endif
-
-ifdef CONFIG_CRYPTO_DEV_LINUX
-OPENSSL_OPTIONS += enable-devcryptoeng
-else
-OPENSSL_OPTIONS += no-hw no-devcryptoeng
-ifneq ($(CONFIG_FIRMWARE_INCLUDE_TOR),y)
-OPENSSL_OPTIONS += no-engine
-endif
+OPENSSL_OPTIONS += no-threads no-engine
 endif
 
 ifneq ($(CONFIG_FIRMWARE_INCLUDE_SSWAN),y)
@@ -57,14 +48,15 @@ all: download_test extract_test config_test
 	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME)
 
 download_test:
-	( if [ ! -f $(SRC_NAME).tar.gz ]; then \
-		wget -t5 -T20 --no-check-certificate -O $(SRC_NAME).tar.gz $(SRC_URL) \
-			|| rm -f $(SRC_NAME).tar.gz; \
+	( if [ ! -f openssl-1.1.1w.tar.gz ]; then \
+		wget -t5 -T20 --no-check-certificate -O openssl-1.1.1w.tar.gz $(SRC_URL) \
+			|| rm -f openssl-1.1.1w.tar.gz; \
 	fi )
 
 extract_test:
 	( if [ ! -d $(SRC_NAME) ]; then \
-		tar zxf $(SRC_NAME).tar.gz; \
+		mkdir -p $(SRC_NAME); \
+		tar -zx --strip-components=1 -f openssl-1.1.1w.tar.gz -C $(SRC_NAME); \
 		cat patches/*.patch | patch -d $(SRC_NAME) -r - -N -p1; \
 	fi )
 
