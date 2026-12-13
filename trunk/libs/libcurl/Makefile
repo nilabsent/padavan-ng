@@ -1,7 +1,7 @@
 # https://curl.se
 
-SRC_NAME = curl-8.20.0
-SRC_URL = https://github.com/curl/curl/releases/download/curl-8_20_0/$(SRC_NAME).tar.xz
+SRC_NAME = curl-8.24.0
+SRC_URL = https://github.com/curl/curl/releases/download/curl-8_24_0/$(SRC_NAME).tar.xz
 
 ifeq ($(shell LC_ALL=C [ $(SSL_VER) '<' 3.0 ] && echo 1), 1)
 SRC_NAME = curl-8.17.0
@@ -27,9 +27,7 @@ download_test:
 extract_test:
 	( if [ ! -d $(SRC_NAME) ]; then \
 		tar --xz -xf $(SRC_NAME).tar.xz; \
-		find "$(shell pwd)"/patches -type f -name '*.patch' -print0 \
-		  | sort -z \
-		  | xargs -r -t -0 -n 1 patch -d $(SRC_NAME) -p1 -i; \
+		cat patches/*.patch | patch -d $(SRC_NAME) -r - -N -p1; \
 	fi )
 
 config_test:
