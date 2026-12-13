@@ -129,8 +129,11 @@ startup_args()
 
 filter_ipv4()
 {
-    grep -E -x '^[[:space:]]*((25[0-5]|2[0-4][0-9]|1[0-9]{2}|0?[0-9]{1,2})\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|0?[0-9]{1,2})(/(3[0-2]|[12]?[0-9]))?[[:space:]]*$' \
-        | sed -E 's#/32|/0##g' | sort | uniq
+    sed -E 's/#.*$//' \
+        | tr -s '[[:space:],]' '\n' \
+        | grep -E -x '^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|0?[0-9]{1,2})[.]){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|0?[0-9]{1,2})(/(3[0-2]|[12]?[0-9]))?$' \
+        | sed -E 's#/(32|0)$##' \
+        | sort | uniq
 }
 
 ipset_create_exclude()
@@ -492,11 +495,11 @@ start_service()
 
     res=$($NFQWS_BIN @"$STARTUP_CONF" 2>&1)
     if [ ! "$?" = "0" ]; then
-        log "failed to start $(basename $NFQWS_BIN): $(echo "$res" | head -n3 | grep -Ev '^$|github version')"
+        log "failed to start ${NFQWS_BIN##*/}: $(echo "$res" | head -n3 | grep -Ev '^$|github version')"
         exit 1
     fi
 
-    log "started $(basename $NFQWS_BIN), $(echo "$res" | grep 'github version')"
+    log "started ${NFQWS_BIN##*/}, $(echo "$res" | grep 'github version')"
     [ -n "$CLIENTS_ALLOWED" ] && log "allowed clients: "$CLIENTS_ALLOWED
     [ -n "$IPSET_FWMARK" ] && log "use ipsets: "$IPSET_FWMARK
     log "use strategy from $STRATEGY_FILE"
@@ -607,12 +610,10 @@ download_nfqws()
     if [ -n "$lua" ]; then
         rm -rf /tmp/zapret2/lua
         mkdir -p /tmp/zapret2
-        tar xzf $archive \
-            $(tar tzfv $archive | grep "lua/zapret" | awk '{print $6}') \
-            --strip-components 1 --overwrite -C /tmp/zapret2
+        tar -C /tmp/zapret2 -xzf $archive $lua --strip-components 1 --overwrite
     fi
 
-    tar xzf $archive "$nfqws_bin" --strip-components 3 -C /tmp
+    tar -C /tmp -xzf $archive "$nfqws_bin" --strip-components 3
     if [ -s $NFQWS_BIN_GIT$1 ]; then
         chmod +x $NFQWS_BIN_GIT$1
     else

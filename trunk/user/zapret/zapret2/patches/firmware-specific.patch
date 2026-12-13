@@ -1,18 +1,3 @@
---- zapret2-1.0.6.orig/ip2net/Makefile
-+++ zapret2-1.0.6/ip2net/Makefile
-@@ -1,11 +1,8 @@
- CC ?= cc
- OPTIMIZE ?= -Os
--CFLAGS_PIC = -fPIC
--CFLAGS += -std=gnu99 $(OPTIMIZE) -flto=auto $(CFLAGS_PIC)
-+CFLAGS += -std=gnu99 $(OPTIMIZE)
- CFLAGS_BSD = -Wno-address-of-packed-member
- CFLAGS_WIN = -static
--LDFLAGS_PIE = -pie
--LDFLAGS +=  $(LDFLAGS_PIE)
- 
- LIBS = 
- LIBS_WIN = -lws2_32
 --- zapret2-1.0.6.orig/nfq2/Makefile
 +++ zapret2-1.0.6/nfq2/Makefile
 @@ -1,18 +1,14 @@
