@@ -23,10 +23,9 @@ ipset=/rutor.is/unblock
 ipset=/rutracker.org/unblock
 
 ### youtube
-ipset=/:.*youtube.*:/youtu.be/ggpht.com/ytimg.com/unblock_youtube
-ipset=/yt3.googleusercontent.com/ytimg.l.google.com/unblock_youtube
-ipset=/ytstatic.l.google.com/yt-video-upload.l.google.com/unblock_youtube
-ipset=/googlevideo.com/unblock_youtube
+ipset=/:.*youtube.*:/youtu.be/yt.be/ytimg.com/yting.com/ggpht.com/unblock_youtube
+ipset=/ytimg.l.google.com/yt-video-upload.l.google.com/jnn-pa.googleapis.com/unblock_youtube
+ipset=/yt3.googleusercontent.com/googlevideo.com/ytstatic.l.google.com/unblock_youtube
 
 ### twitch
 ipset=/twitch.tv/twitchcdn.net/jtvnw.net/ttvnw.net/unblock_twitch
@@ -37,10 +36,15 @@ ipset=/:.*discord.*:/dis.gd/cdn.prod.website-files.com/unblock_discord
 
 ### tiktok
 ipset=/:.*tiktok.*:/byteoversea.com/ibytedtos.com/unblock_tiktok
+ipset=/byteeffecttos.com/byteeffecttos-g.com/ibyteimg.com/unblock_tiktok
+ipset=/bytegecko-i18n.com/bytegecko.com/byteoversea.net/unblock_tiktok
 ipset=/muscdn.com/musical.ly/tik-tokapi.com/ttwstatic.com/unblock_tiktok
+ipset=/ipstatp.com/sgpstatp.com/isnssdk.com/unblock_tiktok
 
 ### chatgpt
-ipset=/chatgpt.com/cdn.oaistatic.com/oaiusercontent.com/openai.com/unblock_chatgpt
+ipset=/auth0.com/chatgpt.com/gpt3-openai.com/live.net/unblock_chatgpt
+ipset=/microsoft.com/oaistatic.com/oaiusercontent.com/unblock_chatgpt
+ipset=/openai.com/openai.fund/openai.org/unblock_chatgpt
 
 ### spotify
 ipset=/:.*spotify.*:/scdn.co/pscdn.co/spoti.fi/unblock_spotify
@@ -52,6 +56,10 @@ ipset=/linkedin.com/licdn.com/unblock_linkedin
 ipset=/instagram.com/ig.me/cdninstagram.com/meta.ai/unblock_meta
 ipset=/fb.com/facebook.com/facebook.net/fbcdn.net/fbsbx.com/internalfb.com/unblock_meta
 ipset=/oculus.com/oculuscdn.com/threads.net/threads.com/unblock_meta
+ipset=/binoculus.com/buyoculus.com/ocul.us/oculus-china.com/unblock_meta
+ipset=/oculus2014.com/oculus3d.com/oculusblog.com/oculusbrand.com/unblock_meta
+ipset=/oculuscasino.net/oculuscdn.com/oculusconnect.com/oculusdiving.com/unblock_meta
+ipset=/oculusforbusiness.com/oculusrift.com/oculusvr.com/powersunitedvr.com/unblock_meta
 ipset=/:.*whatsapp.*:/wa.me/unblock_meta
 
 ### twitter, x.com
@@ -68,7 +76,29 @@ ipset=/graph.org/quiz.directory/usercontent.dev/unblock_telegram
 ### github
 ipset=/github.com/github.io/:.*githubusercontent.*:/unblock_github
 
-### cdn
-ipset=/awsstatic.com/aws.amazon.com/amazonaws.com/:.*amazonwebservices.*:/unblock
-ipset=/cloudflare.com/cloudfront.net/unblock
-ipset=/cdn.localizeapi.com/unblock
+### roblox
+ipset=/roblox.com/rbxcdn.com/robloxdev.com/rbxinfra.net/unblock_roblox
+
+### google play
+ipset=/googleplay.com/play-fe.googleapis.com/play-games.googleusercontent.com/unblock_googleplay
+ipset=/play-lh.googleusercontent.com/play.google.com/play.googleapis.com/unblock_googleplay
+ipset=/lh3.googleusercontent.com/connectivitycheck.gstatic.com/unblock_googleplay
+ipset=/android.clients.google.com/beacons.gvt2.com/gvt1.com/unblock_googleplay
+ipset=/prod-lt-playstoregatewayadapter-pa.googleapis.com/unblock_googleplay
+
+### google meet
+ipset=/meetings.clients6.google.com/meetings.googleapis.com/unblock_googlemeet
+ipset=/hangouts.googleapis.com/meet.google.com/stream.meet.google.com/unblock_googlemeet
+
+### google ai
+ipset=/deepmind.com/deepmind.google/unblock_googleai
+ipset=/geller-pa.googleapis.com/generativelanguage.googleapis.com/unblock_googleai
+ipset=/proactivebackend-pa.googleapis.com/ai.google.dev/generativeai.google/unblock_googleai
+ipset=/makersuite.google.com/aistudio.google.com/bard.google.com/unblock_googleai
+ipset=/gemini.google/gemini.google.com/notebooklm.google.com/unblock_googleai
+ipset=/clients6.google.com/notebooklm.google/jules.google/jules.google.com/unblock_googleai
+ipset=/labs.google/aisandbox-pa.googleapis.com/stitch.withgoogle.com/unblock_googleai
+ipset=/robinfrontend-pa.googleapis.com/aida.googleapis.com/unblock_googleai
+ipset=/antigravity-pa.googleapis.com/antigravity.googleapis.com/unblock_googleai
+ipset=/antigravity.google/antigravity-unleash.goog/unblock_googleai
+ipset=/firebaseinstallations.googleapis.com/speechs3proto2-pa.googleapis.com/unblock_googleai
