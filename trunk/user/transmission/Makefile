@@ -1,15 +1,13 @@
 SRC_NAME=transmission-3.0X
 
-THISDIR = $(shell pwd)
-
-COMMON_FLAGS = -ffunction-sections -fdata-sections -fvisibility=hidden -D_LARGEFILE64_SOURCE -D_LFS64_LARGEFILE
-CFLAGS   += $(COMMON_FLAGS) -I$(THISDIR)/$(SRC_NAME)/third-party
-CXXFLAGS += $(COMMON_FLAGS)  -I$(THISDIR)/$(SRC_NAME)/third-party -fvisibility-inlines-hidden
+COMMON_FLAGS := -ffunction-sections -fdata-sections -fvisibility=hidden -D_LARGEFILE64_SOURCE -D_LFS64_LARGEFILE
+CFLAGS   += $(COMMON_FLAGS)
+CXXFLAGS += $(COMMON_FLAGS) -fvisibility-inlines-hidden
 LDFLAGS  += -Wl,--gc-sections
 
 all: config_test
-	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME) && \
-	$(MAKE) -C $(SRC_NAME) install DESTDIR=$(THISDIR)/install
+	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME)/build
+	$(MAKE) -C $(SRC_NAME)/build install DESTDIR=$(STAGEDIR)
 
 config_test:
 	( if [ -f ./config_done ]; then \
@@ -19,45 +17,38 @@ config_test:
 	fi )
 
 configure:
-	( cd $(SRC_NAME) ; \
-	autoreconf -fi ; \
-	./configure \
-		--prefix=/usr \
-		--enable-daemon \
-		--enable-lightweight \
-		--disable-utp \
-		--disable-nls \
-		--disable-cli \
-		--disable-mac \
-		--without-gtk \
-		--with-inotify \
-		--with-zlib=$(STAGEDIR) \
-		ZLIB_CFLAGS="-I$(STAGEDIR)/include" \
-		ZLIB_LIBS="-L$(STAGEDIR)/lib -lz" \
-		OPENSSL_CFLAGS="-I$(STAGEDIR)/include" \
-		OPENSSL_LIBS="-L$(STAGEDIR)/lib -lssl -lcrypto" \
-		LIBCURL_CFLAGS="-I$(STAGEDIR)/include" \
-		LIBCURL_LIBS="-L$(STAGEDIR)/lib -lcurl" \
-		LIBEVENT_CFLAGS="-I$(STAGEDIR)/include" \
-		LIBEVENT_LIBS="-L$(STAGEDIR)/lib -levent" \
-		--host=$(HOST_TARGET) \
-		--build=$(HOST_BUILD) ; \
+	( mkdir -p $(SRC_NAME)/build && cd $(SRC_NAME)/build; \
+	cmake   -DCMAKE_INSTALL_PREFIX=/usr \
+		-DUSE_SYSTEM_MINIUPNPC=OFF \
+		-DUSE_SYSTEM_NATPMP=OFF \
+		-DUSE_SYSTEM_UTP=OFF \
+		-DWITH_SYSTEMD=OFF \
+		-DENABLE_LIGHTWEIGHT=ON \
+		-DENABLE_TESTS=OFF \
+		-DENABLE_NLS=OFF \
+		-DENABLE_GTK=OFF \
+		-DENABLE_QT=OFF \
+		-DENABLE_MAC=OFF \
+		-DENABLE_CLI=OFF \
+		-DENABLE_UTILS=OFF \
+		-DINSTALL_DOC=OFF \
+		-DWITH_CRYPTO=openssl \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DCMAKE_TOOLCHAIN_FILE=$(ROOTDIR)/include/cross-mipsel-linux.cmake .. \
 	)
 
 clean:
-	if [ -f $(SRC_NAME)/Makefile ] ; then \
-		$(MAKE) -C $(SRC_NAME) distclean ; \
-	fi ; \
+	if [ -d $(SRC_NAME)/build ]; then \
+		rm -rf $(SRC_NAME)/build; \
+	fi; \
 	rm -f config_done
-	rm -rf install
 
 romfs:
 ifeq ($(CONFIG_FIRMWARE_INCLUDE_TRANSMISSION_WEB_CONTROL),y)
-	mkdir -p $(INSTALLDIR)/usr/share/transmission
-	cp -rf $(THISDIR)/transmission-control/web $(INSTALLDIR)/usr/share/transmission
+	$(ROMFSINST) -d transmission-control/web /usr/share/transmission/web
 else
-	cp -rf $(THISDIR)/install/usr/share/transmission $(INSTALLDIR)/usr/share
+	$(ROMFSINST) -d $(STAGEDIR)/usr/share/transmission /usr/share/transmission
 	rm -f $(INSTALLDIR)/usr/share/transmission/web/LICENSE
 endif
-	$(ROMFSINST) $(THISDIR)/install/usr/bin/transmission-daemon /usr/bin/transmission-daemon
+	$(ROMFSINST) $(STAGEDIR)/bin/transmission-daemon /usr/bin/transmission-daemon
 	$(ROMFSINST) -p +x /usr/bin/transmission.sh
