@@ -1,6 +1,6 @@
 # https://github.com/LuaJIT
 
-SRC_NAME = luajit-2.1-24c20c9
+SRC_NAME = luajit-2.1-b82d612
 SRC_URL = https://github.com/LuaJIT/LuaJIT/archive/refs/heads/v2.1.tar.gz
 CFLAGS += -I$(STAGEDIR)/include -L$(STAGEDIR)/lib -DLUAJIT_DISABLE_FFI -DLUAJIT_DISABLE_GC64
 
@@ -8,7 +8,6 @@ all: download_test extract_test
 	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME) \
 		HOST_CC="$(HOSTCC) -m32 $(CFLAGS)" \
 		CROSS="$(CROSS_COMPILE)" \
-		DPREFIX=/ \
 		PREFIX=/ \
 		TARGET_SYS=Linux \
 		BUILDMODE=static
@@ -33,8 +32,7 @@ clean:
 install:
 	$(MAKE) -C $(SRC_NAME) install \
 		TARGET_SYS=Linux \
-		DPREFIX=$(STAGEDIR) \
-		PREFIX=$(STAGEDIR) \
+		PREFIX=/ \
 		DESTDIR=$(STAGEDIR);
 
 romfs:
