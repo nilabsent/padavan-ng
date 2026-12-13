@@ -765,7 +765,7 @@ function vpnc_access_control() {
 		allowAdd: true,
 		addSuggestionText: '<#CTL_add#>',
 		removeSpaces: true,
-		allowedItems: '^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)(?:\/([0-9]|[1-2][0-9]|3[0-2]))?$',
+		allowedItems: '^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|0?[0-9]{1,2})[.]){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|0?[0-9]{1,2})(/(3[0-2]|[12]?[0-9]))?$',
 		allowedAlert: '<#LANHostConfig_x_DDNS_alarm_9#>',
 		onChange: function(selected){
 			document.form.vpnc_clients_allowed.value = selected.join(',');

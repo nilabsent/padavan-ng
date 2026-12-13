@@ -162,7 +162,7 @@ function change_zapret_enabled(){
 		allowAdd: true,
 		addSuggestionText: '<#CTL_add#>',
 		removeSpaces: true,
-		allowedItems: '^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)(?:\/([0-9]|[1-2][0-9]|3[0-2]))?$',
+		allowedItems: '^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|0?[0-9]{1,2})[.]){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|0?[0-9]{1,2})(/(3[0-2]|[12]?[0-9]))?$',
 		allowedAlert: '<#LANHostConfig_x_DDNS_alarm_9#>',
 		onChange: function(selected){
 			document.form.zapret_clients_allowed.value = selected.join(',');
@@ -251,11 +251,9 @@ function restoreZapret(){
 	if(!confirm('<#ZapretRestoreConfirm#>'))
 		return false;
 
-	var v, cmd;
-
-	v = "<% nvram_get_x("", "zapret_enable"); %>";
-	cmd = 'cd /etc/storage/zapret;rm -f ./strategy ./strategy[0-9];';
-	cmd += 'zapret.sh ' + (v == 1 ? 'restart' : '') + ';';
+	var cmd = 'cd /etc/storage/zapret;';
+	cmd += 'rm -f strategy strategy[0-9];';
+	cmd += 'restart_zapret;';
 	cmd += 'mtd_storage.sh save';
 
 	sendSystemCmd(cmd, true);
@@ -265,11 +263,9 @@ function restoreZapretDomain(){
 	if(!confirm('<#ZapretRestoreDomainConfirm#>'))
 		return false;
 
-	var v, cmd;
-
-	v = "<% nvram_get_x("", "zapret_enable"); %>";
-	cmd = 'cd /etc/storage/zapret;rm -f user.list auto.list exclude.list;';
-	cmd += 'zapret.sh ' + (v == 1 ? 'restart' : '') + ';';
+	var cmd = 'cd /etc/storage/zapret;';
+	cmd += 'rm -f user.list auto.list exclude.list;';
+	cmd += 'restart_zapret;';
 	cmd += 'mtd_storage.sh save';
 
 	sendSystemCmd(cmd, true);
