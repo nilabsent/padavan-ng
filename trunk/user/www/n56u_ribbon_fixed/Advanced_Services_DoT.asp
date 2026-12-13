@@ -85,21 +85,20 @@ function change_stubby_enabled(){
 	var v = document.form.stubby_enable[0].checked;
 	showhide_div('stubby_show', v);
 
-	var srv0, srv1, srv2, srv3, ip0, ip1, ip2, ip3;
-	srv0 = normalize('<% nvram_get_x("", "stubby_server0"); %>');
-	ip0 = normalize('<% nvram_get_x("", "stubby_server_ip0"); %>');
-	srv1 = normalize('<% nvram_get_x("", "stubby_server1"); %>');
-	ip1 = normalize('<% nvram_get_x("", "stubby_server_ip1"); %>');
-	srv2 = normalize('<% nvram_get_x("", "stubby_server2"); %>');
-	ip2 = normalize('<% nvram_get_x("", "stubby_server_ip2"); %>');
-	srv3 = normalize('<% nvram_get_x("", "stubby_server3"); %>');
-	ip3 = normalize('<% nvram_get_x("", "stubby_server_ip3"); %>');
+	var raw = [
+		['<% nvram_get_x("", "stubby_server0"); %>', '<% nvram_get_x("", "stubby_server_ip0"); %>', '<% nvram_get_x("", "stubby_server_port0"); %>'],
+		['<% nvram_get_x("", "stubby_server1"); %>', '<% nvram_get_x("", "stubby_server_ip1"); %>', '<% nvram_get_x("", "stubby_server_port1"); %>'],
+		['<% nvram_get_x("", "stubby_server2"); %>', '<% nvram_get_x("", "stubby_server_ip2"); %>', '<% nvram_get_x("", "stubby_server_port2"); %>'],
+		['<% nvram_get_x("", "stubby_server3"); %>', '<% nvram_get_x("", "stubby_server_ip3"); %>', '<% nvram_get_x("", "stubby_server_port3"); %>'],
+	];
 
 	Resolvers_List = [];
-	if (srv0 && ip0) Resolvers_List.push({host: srv0, ip: ip0});
-	if (srv1 && ip1) Resolvers_List.push({host: srv1, ip: ip1});
-	if (srv2 && ip2) Resolvers_List.push({host: srv2, ip: ip2});
-	if (srv3 && ip3) Resolvers_List.push({host: srv3, ip: ip3});
+	for (var i = 0; i < raw.length; i++) {
+		var srv  = normalize(raw[i][0]);
+		var ip   = normalize(raw[i][1]);
+		var port = normalize(raw[i][2]);
+		if (srv && ip) Resolvers_List.push({host: srv, ip: ip, port: port});
+	}
 
 	stubby_update_list();
 }
@@ -108,18 +107,24 @@ function on_stubby_select_change(selectObject){
 	if ( !$j(selectObject).val() ) return false;
 
 	$j(stubby_server_ip).val($j('option:selected', selectObject).attr("data-dns"));
+	$j(stubby_server_port).val($j('option:selected', selectObject).attr("data-port"));
 	$j(stubby_server).val($j(selectObject).val()).focus();
 }
 
 function resolver_add(){
 	if ( $j(stubby_server).val() && $j(stubby_server_ip).val() ) {
 		if(!Resolvers_List.find(i => normalize(i.host) === normalize($j(stubby_server).val()))) {
-			Resolvers_List.push({host: normalize($j(stubby_server).val()), ip: normalize($j(stubby_server_ip).val())})
+			Resolvers_List.push({
+				host: normalize($j(stubby_server).val()),
+				ip: normalize($j(stubby_server_ip).val()),
+				port: normalize($j(stubby_server_port).val())
+			})
 		}
 	}
 
 	stubby_update_list();
 	$j(stubby_server_ip).val('');
+	$j(stubby_server_port).val('');
 	$j(stubby_server).val('');
 }
 
@@ -132,23 +137,27 @@ function resolver_del(index){
 
 function stubby_update_list(){
 	var code = `<table width="100%" style="table-layout: fixed; margin: 0">`;
-	var srv, ip;
+	var srv, ip, port;
 
 	for (i=0; i<4; i++){
 		srv = '';
 		ip = '';
+		port = '';
+
 		if (Resolvers_List[i]){
 			srv = Resolvers_List[i].host;
 			ip = Resolvers_List[i].ip;
+			port = Resolvers_List[i].port;
 
 			code += `<tr>`;
-			code += `<td style="width: 49%; word-break: break-all">${srv}</td>`;
+			code += `<td style="width: 49%; word-break: break-all">${srv}${(port ? ':' + port : '')}</td>`;
 			code += `<td style="word-break: break-all">${ip}</td>`;
 			code += `<td style="width: 40px; padding-left: 0px"><div title="<#CTL_del#>" class="icon icon-remove" onclick="resolver_del(${i})" style="cursor:pointer; margin-left: 10px"></div></td>`;
 			code += `</tr>`;
 		}
 		code += `<input type="hidden" name="stubby_server${i}" value="${srv}">`;
 		code += `<input type="hidden" name="stubby_server_ip${i}" value="${ip}">`;
+		code += `<input type="hidden" name="stubby_server_port${i}" value="${port}">`;
 	}
 
 	if (Resolvers_List.length < 4)
@@ -176,6 +185,7 @@ async function loadJSONToSelect(fileName, select) {
 			option.value = obj.url;
 			option.textContent = obj.name;
 			option.dataset.dns = obj.dns;
+			option.dataset.port = obj.port || '';
 			$(select).appendChild(option);
 		});
 
@@ -289,7 +299,7 @@ async function loadJSONToSelect(fileName, select) {
 
                                         <tbody id="stubby_show" style="border: none">
                                         <tr>
-                                            <th width="50%"><a class="help_tooltip" href="javascript:void(0);" onmouseover="openTooltip(this, 25, 5);"><#Service_Stubby_Mode#>:</a></th>
+                                            <th width="50%"><a class="help_tooltip" href="javascript:void(0);" onmouseover="openTooltip(this, 25, 5);"><#Service_Stubby_Mode#></a>:</th>
                                             <td>
                                                 <select name="stubby_mode" class="input">
                                                     <option value="0" <% nvram_match_x("", "stubby_mode", "0","selected"); %>><#Service_Stubby_Mode_Menu0#></option>
@@ -329,10 +339,19 @@ async function loadJSONToSelect(fileName, select) {
                                         <tr>
                                             <th colspan="2" style="background-color: #E3E3E3;"><#Service_Stubby_Resolvers_Header#></th>
                                         </tr>
+
+                                        <tr>
+                                            <th><a class="help_tooltip" href="javascript:void(0);" onmouseover="openTooltip(this, 25, 7);"><#Service_Stubby_Port#></a>:</th>
+                                            <td>
+                                                <input type="text" maxlength="60" class="input" size="10" id="stubby_server_port" onkeypress="return is_ipaddrport(this,event);"/>
+                                                &nbsp;<span style="color:#888;">[ 853 ]</span>
+                                            </td>
+                                        </tr>
+
                                         <tr>
                                             <th><#LANHostConfig_ManualIP_itemname#>:</th>
                                             <td>
-                                                <input style="width: 270px" type="text" maxlength="60" class="input" size="10" id="stubby_server_ip"/>
+                                                <input type="text" maxlength="60" class="input" size="10" id="stubby_server_ip"/>
                                             </td>
                                         </tr>
                                         <tr>

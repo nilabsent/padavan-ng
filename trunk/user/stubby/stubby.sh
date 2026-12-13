@@ -68,17 +68,24 @@ EOF
     unset STUBBY_RESOLVERS
     make_config_servers()
     {
-        [ "$1" ] || return
-        [ "$2" ] || return
+        [ -n "$1" ] || return
+        [ -n "$2" ] || return
 
+        port=""
         echo "  - address_data: $2" >> $STUBBY_CONFIG
         echo "    tls_auth_name: $1" >> $STUBBY_CONFIG
+        [ -n "$3" ] && echo "    tls_port: $3" >> $STUBBY_CONFIG
 
-        [ -n "$STUBBY_RESOLVERS" ] && STUBBY_RESOLVERS=$(echo "$STUBBY_RESOLVERS, $1") || STUBBY_RESOLVERS="$1"
+        [ -n "$STUBBY_RESOLVERS" ] \
+            && STUBBY_RESOLVERS=$(echo "$STUBBY_RESOLVERS, $1${3:+:$3}") \
+            || STUBBY_RESOLVERS="$1${3:+:$3}"
     }
 
     for i in 0 1 2 3; do
-        make_config_servers "$(nvram get stubby_server$i | tr -d ' ')" "$(nvram get stubby_server_ip$i | tr -d ' ')"
+        make_config_servers \
+            "$(nvram get stubby_server$i | tr -d ' ')" \
+            "$(nvram get stubby_server_ip$i | tr -d ' ')" \
+            "$(nvram get stubby_server_port$i | tr -d ' ')"
     done
 }
 
