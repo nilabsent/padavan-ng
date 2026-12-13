@@ -1,0 +1,30 @@
+--- a/utils/proc-output.c
++++ b/utils/proc-output.c
+@@ -223,14 +223,8 @@
+ 	int pos = 0;
+ 	int first = 1;
+ 	int utf8;
+-	locale_t locale, previous = (locale_t)0;
+ 
+-	locale = newlocale(LC_CTYPE_MASK, "C.UTF-8", (locale_t)0);
+-	if (!locale)
+-		locale = newlocale(LC_CTYPE_MASK, "", (locale_t)0);
+-	if (locale && is_utf8_codeset(nl_langinfo_l(CODESET, locale)))
+-		previous = uselocale(locale);
+-	utf8 = previous != (locale_t)0 || is_utf8_codeset(nl_langinfo(CODESET));
++	utf8 = is_utf8_codeset(nl_langinfo(CODESET));
+ 
+ 	while (1) {
+ 		const char *lead = first ? head : cont;
+@@ -263,11 +257,6 @@
+ 		if (!text[pos])
+ 			break;
+ 	}
+-	if (locale) {
+-		if (previous)
+-			uselocale(previous);
+-		freelocale(locale);
+-	}
+ }
+ 
+ /*
