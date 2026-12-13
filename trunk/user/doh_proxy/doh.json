@@ -488,6 +488,14 @@
   "url": "https://dns12.quad9.net/dns-query"
 },
 {
+  "name": "XBox DNS",
+  "url": "https://xbox-dns.ru/dns-query"
+},
+{
+  "name": "GeoHide",
+  "url": "https://dns.geohide.ru:444/dns-query"
+},
+{
   "name": "Wikimedia DNS",
   "url": "https://wikimedia-dns.org/dns-query"
 }
