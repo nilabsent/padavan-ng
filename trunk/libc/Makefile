@@ -74,4 +74,4 @@ romfs:
 
 clean:
 	rm -f $(DESTDIR)/.installed_$(SRC_NAME)
-	$(MAKE) -C $(SRC_NAME) distclean
+	$(MAKE) -C $(SRC_NAME) distclean ||:
