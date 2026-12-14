@@ -33,7 +33,7 @@ configure:
 	( mkdir -p $(SRC_NAME)/build && cd $(SRC_NAME)/build ; \
 	cmake   -DCMAKE_INSTALL_PREFIX=/usr \
 		-DCMAKE_BUILD_TYPE=Release \
-		-DCMAKE_C_CLANG_TIDY= \
+		-DCLANG_TIDY_EXE= \
 		-DGIT_EXECUTABLE= \
 		-DSW_VERSION=git-$(SRC_VER) \
 		-DCMAKE_TOOLCHAIN_FILE=$(ROOTDIR)/include/cross-mipsel-linux.cmake .. \
