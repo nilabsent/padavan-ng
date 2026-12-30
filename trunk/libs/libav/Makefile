@@ -1,4 +1,4 @@
-SRC_NAME = ffmpeg-4.4.8
+SRC_NAME = ffmpeg-4.4.9
 SRC_URL = https://www.ffmpeg.org/releases/$(SRC_NAME).tar.xz
 
 ifeq ($(CONFIG_RALINK_MT7621),y)
