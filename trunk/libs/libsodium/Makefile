@@ -1,6 +1,6 @@
 # https://libsodium.gitbook.io/doc
 
-SRC_VER  = 1.0.22
+SRC_VER  = 1.0.23-RELEASE
 SRC_NAME = libsodium-$(SRC_VER)
 SRC_URL  = https://github.com/jedisct1/libsodium/archive/refs/tags/$(SRC_VER).tar.gz
 
