@@ -440,7 +440,7 @@
  	{
 -		syslog(LOG_NOTICE, "%s: Unknown: %s", action, var_name?var_name:"");
 +		syslog(LOG_DEBUG, "%s: Unknown: %s", action, var_name?var_name:"");
- 		SoapError(h, 404, "Invalid Var");
+ 		SoapError(h, UPNP_ERR_404_INVALID_VAR);
  	}
  
 @@ -2415,9 +2415,9 @@
